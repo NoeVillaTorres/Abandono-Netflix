@@ -3,13 +3,13 @@ import pandas as pd
 import pickle
 import matplotlib.pyplot as plt
 
-# ---------- CONFIG ----------
+#CONFIG 
 st.set_page_config(page_title="Predicción de abandono Netflix", layout="wide")
 
 st.title("Predicción de abandono de Netflix")
 st.write("Predice qué clientes están en riesgo de abandonar.")
 
-# ---------- LOAD MODEL ----------
+#LOAD MODEL
 @st.cache_resource
 def load_model():
     with open("modelN.pkl", "rb") as f:
@@ -17,7 +17,7 @@ def load_model():
 
 model = load_model()
 
-# ---------- FILE UPLOAD ----------
+#FILE UPLOAD
 uploaded_file = st.file_uploader("Sube los datos (CSV)", type=["csv"])
 
 if uploaded_file:
@@ -27,11 +27,11 @@ if uploaded_file:
     st.dataframe(df.head())
 
     try:
-        # ---------- PREDICT ----------
+        
         probs = model.predict_proba(df)[:, 1]
         df["probabilidad_churn"] = probs
 
-        # ---------- CLASIFICACIÓN ----------
+        
         df["riesgo"] = df["probabilidad_churn"].apply(
             lambda x: "Alto" if x > 0.7 else "Medio" if x > 0.4 else "Bajo"
         )
@@ -39,24 +39,23 @@ if uploaded_file:
         st.subheader("Resultados")
         st.dataframe(df)
 
-        # ---------- MÉTRICAS ----------
+        #MÉTRICAS
         col1, col2, col3 = st.columns(3)
 
         col1.metric("Clientes totales", len(df))
         col2.metric("Alto riesgo", (df["riesgo"] == "Alto").sum())
         col3.metric("Promedio churn", round(df["probabilidad_churn"].mean(), 2))
 
-        # ---------- TOP RIESGO ----------
+        #TOP RIESGO 
         st.subheader("🚨 Top clientes en riesgo")
         top = df.sort_values("probabilidad_churn", ascending=False).head(10)
         st.dataframe(top)
 
-        # ---------- GRÁFICA ----------
+        #GRÁFICAS 
         st.subheader("Análisis de riesgo")
 
         col1, col2 = st.columns(2)
-        
-        # ---------- GRÁFICA 1 ----------
+
         with col1:
             risk_counts = df["riesgo"].value_counts()
             
@@ -67,7 +66,6 @@ if uploaded_file:
             
             st.pyplot(fig1)
         
-        # ---------- GRÁFICA 2 ----------
         with col2:
             group = df.groupby("subscription_type")["probabilidad_churn"].mean()
         
@@ -78,7 +76,7 @@ if uploaded_file:
             
             st.pyplot(fig2)
 
-        col1, col2, col3 = st.columns([1,2,1])  # 👈 columna central más grande
+        col1, col2, col3 = st.columns([1,2,1]) 
         
         with col2:
             fig, ax = plt.subplots(figsize=(4,4))  # tamaño controlado
